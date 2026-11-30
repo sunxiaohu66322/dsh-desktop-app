@@ -1,0 +1,26 @@
+# 依赖与构建产物
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+
+# 改前副本
+*.bak
+*.bak-*
+*.bak2*
+~$*
+
+# 日志与临时
+*.log
+logs/
+tmp/
+*.tmp
+__pycache__/
+*.pyc
+
+# 凭据（本仓库本来就不该有，兜底）
+.env
+.env.*
+!.env.example
+.credentials*.yaml
+*.pem
+*.key

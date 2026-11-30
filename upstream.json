@@ -1,0 +1,21 @@
+{
+ "upstream": "https://github.com/deepseek-ai/deepseek-harness",
+ "commit": "38a6a5c965aa99ab525161efb7cc5cf1fe62fced",
+ "commit_subject": "Merge pull request #8397 from deepseek-harness/worktree-release-dsh-0.2.2-rc.3",
+ "version": "0.2.2-rc.3",
+ "node": "24.21.0",
+ "pnpm": "11.28.5",
+ "captured_at": "2026-11-30T20:09:42",
+ "changed_files": [
+  "apps/desktop/scripts/prepare-primary-runtime.ts",
+  "apps/desktop/src/host-process.ts",
+  "packages/boot/hmr/src/index.ts",
+  "packages/session-query/session-log-export/src/client/index.ts",
+  "packages/session-query/session-log-export/src/index.ts"
+ ],
+ "new_files": [
+  "packages/boot/hmr/src/fingerprint.ts",
+  "packages/boot/hmr/tests/fingerprint.spec.ts"
+ ],
+ "diff_stat": "apps/desktop/scripts/prepare-primary-runtime.ts    | 49 +++++++++++++-\n apps/desktop/src/host-process.ts                   |  2 +\n packages/boot/hmr/src/index.ts                     | 28 ++++++--\n .../session-log-export/src/client/index.ts         | 79 +++++++++++++++++++++-\n .../session-query/session-log-export/src/index.ts  | 60 ++++++++++++++++\n 5 files changed, 207 insertions(+), 11 deletions(-)"
+}

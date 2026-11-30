@@ -1,0 +1,148 @@
+{
+ "generated_at": "2026-11-30T20:09:42",
+ "upstream": {
+  "upstream": "https://github.com/deepseek-ai/deepseek-harness",
+  "commit": "38a6a5c965aa99ab525161efb7cc5cf1fe62fced",
+  "commit_subject": "Merge pull request #8397 from deepseek-harness/worktree-release-dsh-0.2.2-rc.3",
+  "version": "0.2.2-rc.3",
+  "node": "24.21.0",
+  "pnpm": "11.28.5",
+  "captured_at": "2026-11-30T20:09:42",
+  "changed_files": [
+   "apps/desktop/scripts/prepare-primary-runtime.ts",
+   "apps/desktop/src/host-process.ts",
+   "packages/boot/hmr/src/index.ts",
+   "packages/session-query/session-log-export/src/client/index.ts",
+   "packages/session-query/session-log-export/src/index.ts"
+  ],
+  "new_files": [
+   "packages/boot/hmr/src/fingerprint.ts",
+   "packages/boot/hmr/tests/fingerprint.spec.ts"
+  ],
+  "diff_stat": "apps/desktop/scripts/prepare-primary-runtime.ts    | 49 +++++++++++++-\n apps/desktop/src/host-process.ts                   |  2 +\n packages/boot/hmr/src/index.ts                     | 28 ++++++--\n .../session-log-export/src/client/index.ts         | 79 +++++++++++++++++++++-\n .../session-query/session-log-export/src/index.ts  | 60 ++++++++++++++++\n 5 files changed, 207 insertions(+), 11 deletions(-)"
+ },
+ "file_count": 20,
+ "total_bytes": 1605284,
+ "files": [
+  {
+   "repo_path": "source/apps/desktop/scripts/prepare-primary-runtime.ts",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\scripts\\prepare-primary-runtime.ts",
+   "bytes": 4545,
+   "sha256": "7e3a9d148863c683a8392ddfa4db2b95eda6b94435e47b6a79ca958c6fe3481c"
+  },
+  {
+   "repo_path": "source/apps/desktop/src/host-process.ts",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\src\\host-process.ts",
+   "bytes": 18701,
+   "sha256": "7dc375d2f6a475c5dca745be5d33c62b4881cf130c751b86f5ed0c9c26c49e1c"
+  },
+  {
+   "repo_path": "source/packages/boot/hmr/src/index.ts",
+   "source_path": "J:\\dsh-022rc3\\packages\\boot\\hmr\\src\\index.ts",
+   "bytes": 50854,
+   "sha256": "1b6478c49b0b6dc0e6e40d553b0f818559b80ba64c107d74e709e109b93644ff"
+  },
+  {
+   "repo_path": "source/packages/session-query/session-log-export/src/client/index.ts",
+   "source_path": "J:\\dsh-022rc3\\packages\\session-query\\session-log-export\\src\\client\\index.ts",
+   "bytes": 8818,
+   "sha256": "f342a79c8ace1b400d2374de23b40222b56a629437e2f7eb02fa0734c6e5792f"
+  },
+  {
+   "repo_path": "source/packages/session-query/session-log-export/src/index.ts",
+   "source_path": "J:\\dsh-022rc3\\packages\\session-query\\session-log-export\\src\\index.ts",
+   "bytes": 12145,
+   "sha256": "42a57f2829a702d5144d8ecd8f982cfcbb7a3034d1f929b5635003b44b4861ba"
+  },
+  {
+   "repo_path": "source/packages/boot/hmr/src/fingerprint.ts",
+   "source_path": "J:\\dsh-022rc3\\packages\\boot\\hmr\\src\\fingerprint.ts",
+   "bytes": 1845,
+   "sha256": "b24f139b17e4f4c76c5679b61c6ffcce67e81fd25884fc5aa97bc85f69ec5e18"
+  },
+  {
+   "repo_path": "patches/NEW-files/fingerprint.ts",
+   "source_path": "J:\\dsh-022rc3\\packages\\boot\\hmr\\src\\fingerprint.ts",
+   "bytes": 1845,
+   "sha256": "b24f139b17e4f4c76c5679b61c6ffcce67e81fd25884fc5aa97bc85f69ec5e18"
+  },
+  {
+   "repo_path": "source/packages/boot/hmr/tests/fingerprint.spec.ts",
+   "source_path": "J:\\dsh-022rc3\\packages\\boot\\hmr\\tests\\fingerprint.spec.ts",
+   "bytes": 5319,
+   "sha256": "6fefb1c56c37aab46a1618d8afaf9ebdf3e7e8f477135674742c442b3fa65717"
+  },
+  {
+   "repo_path": "patches/NEW-files/fingerprint.spec.ts",
+   "source_path": "J:\\dsh-022rc3\\packages\\boot\\hmr\\tests\\fingerprint.spec.ts",
+   "bytes": 5319,
+   "sha256": "6fefb1c56c37aab46a1618d8afaf9ebdf3e7e8f477135674742c442b3fa65717"
+  },
+  {
+   "repo_path": "build/package.json",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\package.json",
+   "bytes": 4443,
+   "sha256": "c4452f725e19d45757a7e553eed11a0171e3faba321a7b92828fb998d8dd5cad"
+  },
+  {
+   "repo_path": "build/tsdown.config.ts",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\tsdown.config.ts",
+   "bytes": 4749,
+   "sha256": "4ed5b6a0ea2d14eaa3e40db564d8e42eba703e4527a5b5dfdda3905969361c32"
+  },
+  {
+   "repo_path": "build/tsconfig.json",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\tsconfig.json",
+   "bytes": 142,
+   "sha256": "ad1b25d36ea100440140e543e2a2af188178934da74eadce1b27ef14e91b335e"
+  },
+  {
+   "repo_path": "build/tsconfig.host.json",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\tsconfig.host.json",
+   "bytes": 1140,
+   "sha256": "a1c3d7b93351e8dff161b5c39d0478919df1a603d1306f2ac97c76975a1ec864"
+  },
+  {
+   "repo_path": "build/tsconfig.client.json",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\tsconfig.client.json",
+   "bytes": 528,
+   "sha256": "5b637e407c226f3d1cdeea62f0b43dda49d1ff95817a184c4a267636c518463a"
+  },
+  {
+   "repo_path": "build/electron-builder.config.mjs",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\electron-builder.config.mjs",
+   "bytes": 259,
+   "sha256": "8e46b330a71d49b44409dcf4f2eeed3f16da2ee2d82e8299aa6dcd193ee990ed"
+  },
+  {
+   "repo_path": "build/electron-builder.config.d.mts",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\electron-builder.config.d.mts",
+   "bytes": 3491,
+   "sha256": "6fc1ac7fa08a38ae3a302f4676649db67269b7e027bfc14eee76a9cbc7335369"
+  },
+  {
+   "repo_path": "build/package.json",
+   "source_path": "J:\\dsh-022rc3\\package.json",
+   "bytes": 20067,
+   "sha256": "23d0b7ff113a11437900ab0a3c55fcd86f6d62027f4ff3e1aeb5ae08bee8db9c"
+  },
+  {
+   "repo_path": "build/pnpm-workspace.yaml",
+   "source_path": "J:\\dsh-022rc3\\pnpm-workspace.yaml",
+   "bytes": 6514,
+   "sha256": "0a7979fbaed244ccb2f35a97cffcae84c54925ac9699cdc4d667c2ac044869a9"
+  },
+  {
+   "repo_path": "build/pnpm-lock.yaml",
+   "source_path": "J:\\dsh-022rc3\\pnpm-lock.yaml",
+   "bytes": 1219700,
+   "sha256": "c24a38565023f08480f3832a554a676ad7479d36c0868063c85ad66ba6d3e68a"
+  },
+  {
+   "repo_path": "build/desktop-runtime.json",
+   "source_path": "J:\\dsh-022rc3\\apps\\desktop\\.desktop-build\\development\\project\\desktop-runtime.json",
+   "bytes": 234860,
+   "sha256": "f5b12bca5a84fdc341fc8503d0b8408e8ccff81d5689ac113ab45cf29a8d60b7"
+  }
+ ]
+}

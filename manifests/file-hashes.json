@@ -1,0 +1,105 @@
+{
+ "generated_at": "2026-11-30T20:09:42",
+ "files": [
+  {
+   "repo_path": "source/apps/desktop/scripts/prepare-primary-runtime.ts",
+   "sha256": "7e3a9d148863c683a8392ddfa4db2b95eda6b94435e47b6a79ca958c6fe3481c",
+   "bytes": 4545
+  },
+  {
+   "repo_path": "source/apps/desktop/src/host-process.ts",
+   "sha256": "7dc375d2f6a475c5dca745be5d33c62b4881cf130c751b86f5ed0c9c26c49e1c",
+   "bytes": 18701
+  },
+  {
+   "repo_path": "source/packages/boot/hmr/src/index.ts",
+   "sha256": "1b6478c49b0b6dc0e6e40d553b0f818559b80ba64c107d74e709e109b93644ff",
+   "bytes": 50854
+  },
+  {
+   "repo_path": "source/packages/session-query/session-log-export/src/client/index.ts",
+   "sha256": "f342a79c8ace1b400d2374de23b40222b56a629437e2f7eb02fa0734c6e5792f",
+   "bytes": 8818
+  },
+  {
+   "repo_path": "source/packages/session-query/session-log-export/src/index.ts",
+   "sha256": "42a57f2829a702d5144d8ecd8f982cfcbb7a3034d1f929b5635003b44b4861ba",
+   "bytes": 12145
+  },
+  {
+   "repo_path": "source/packages/boot/hmr/src/fingerprint.ts",
+   "sha256": "b24f139b17e4f4c76c5679b61c6ffcce67e81fd25884fc5aa97bc85f69ec5e18",
+   "bytes": 1845
+  },
+  {
+   "repo_path": "patches/NEW-files/fingerprint.ts",
+   "sha256": "b24f139b17e4f4c76c5679b61c6ffcce67e81fd25884fc5aa97bc85f69ec5e18",
+   "bytes": 1845
+  },
+  {
+   "repo_path": "source/packages/boot/hmr/tests/fingerprint.spec.ts",
+   "sha256": "6fefb1c56c37aab46a1618d8afaf9ebdf3e7e8f477135674742c442b3fa65717",
+   "bytes": 5319
+  },
+  {
+   "repo_path": "patches/NEW-files/fingerprint.spec.ts",
+   "sha256": "6fefb1c56c37aab46a1618d8afaf9ebdf3e7e8f477135674742c442b3fa65717",
+   "bytes": 5319
+  },
+  {
+   "repo_path": "build/package.json",
+   "sha256": "c4452f725e19d45757a7e553eed11a0171e3faba321a7b92828fb998d8dd5cad",
+   "bytes": 4443
+  },
+  {
+   "repo_path": "build/tsdown.config.ts",
+   "sha256": "4ed5b6a0ea2d14eaa3e40db564d8e42eba703e4527a5b5dfdda3905969361c32",
+   "bytes": 4749
+  },
+  {
+   "repo_path": "build/tsconfig.json",
+   "sha256": "ad1b25d36ea100440140e543e2a2af188178934da74eadce1b27ef14e91b335e",
+   "bytes": 142
+  },
+  {
+   "repo_path": "build/tsconfig.host.json",
+   "sha256": "a1c3d7b93351e8dff161b5c39d0478919df1a603d1306f2ac97c76975a1ec864",
+   "bytes": 1140
+  },
+  {
+   "repo_path": "build/tsconfig.client.json",
+   "sha256": "5b637e407c226f3d1cdeea62f0b43dda49d1ff95817a184c4a267636c518463a",
+   "bytes": 528
+  },
+  {
+   "repo_path": "build/electron-builder.config.mjs",
+   "sha256": "8e46b330a71d49b44409dcf4f2eeed3f16da2ee2d82e8299aa6dcd193ee990ed",
+   "bytes": 259
+  },
+  {
+   "repo_path": "build/electron-builder.config.d.mts",
+   "sha256": "6fc1ac7fa08a38ae3a302f4676649db67269b7e027bfc14eee76a9cbc7335369",
+   "bytes": 3491
+  },
+  {
+   "repo_path": "build/package.json",
+   "sha256": "23d0b7ff113a11437900ab0a3c55fcd86f6d62027f4ff3e1aeb5ae08bee8db9c",
+   "bytes": 20067
+  },
+  {
+   "repo_path": "build/pnpm-workspace.yaml",
+   "sha256": "0a7979fbaed244ccb2f35a97cffcae84c54925ac9699cdc4d667c2ac044869a9",
+   "bytes": 6514
+  },
+  {
+   "repo_path": "build/pnpm-lock.yaml",
+   "sha256": "c24a38565023f08480f3832a554a676ad7479d36c0868063c85ad66ba6d3e68a",
+   "bytes": 1219700
+  },
+  {
+   "repo_path": "build/desktop-runtime.json",
+   "sha256": "f5b12bca5a84fdc341fc8503d0b8408e8ccff81d5689ac113ab45cf29a8d60b7",
+   "bytes": 234860
+  }
+ ]
+}

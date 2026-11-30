@@ -1,0 +1,319 @@
+diff --git a/apps/desktop/scripts/prepare-primary-runtime.ts b/apps/desktop/scripts/prepare-primary-runtime.ts
+index 44484baefc..c9c88896bd 100644
+--- a/apps/desktop/scripts/prepare-primary-runtime.ts
++++ b/apps/desktop/scripts/prepare-primary-runtime.ts
+@@ -1,12 +1,47 @@
+ /** Desktop resource locations and signing-aware verification for the shared runtime builder. */
+ 
+-import { readFileSync } from 'node:fs'
+-import { join } from 'node:path'
+-import { preparePrimaryRuntime as preparePayload, smokePrimaryRuntime as smokePayload } from '../../../scripts/primary-runtime/prepare.ts'
++import { existsSync, readFileSync } from 'node:fs'
++import { dirname, join, resolve } from 'node:path'
++import { createRequire } from 'node:module'
++import {
++  preparePrimaryRuntime as preparePayload, primaryRuntimePayloadDigest, smokePrimaryRuntime as smokePayload,
++} from '../../../scripts/primary-runtime/prepare.ts'
++import lock from '../../../scripts/primary-runtime/lock.json' with { type: 'json' }
+ import { parsePrimaryRuntime, workspaceDependencyPaths } from '../../../packages/skill/tool-workspace-dependencies/src/index.ts'
+ import { resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
+ import { scrubWindowsSigningEnvironment } from './windows-sign.mjs'
+ 
++/** Installed-node pnpm version as resolved from the primary-runtime scripts' require chain. */
++function payloadPnpmVersion(): string {
++  const require = createRequire(join(resolve(import.meta.dirname, '../../../scripts/primary-runtime'), 'prepare.ts'))
++  // `pnpm/package.json` is not exported by pnpm's exports map; resolve the entry, then read the manifest beside it.
++  const manifest = JSON.parse(readFileSync(join(dirname(require.resolve('pnpm')), 'package.json'), 'utf8')) as { version?: string }
++  if (typeof manifest.version !== 'string') throw new Error('primary runtime: workspace pnpm has no version')
++  return manifest.version
++}
++
++/**
++ * Whether an already-prepared runtime matches the locked payload identity for this build.
++ * A full rebuild extracts and copies roughly 1 GB (Python distribution, wheels, Node, pnpm),
++ * which dominates unpackaged desktop startup; matching digest + carrier version + interpreter
++ * presence reuses the prepared payload instead.
++ */
++export function reusePreparedRuntime(runtimeRoot: string, version: string): boolean {
++  const manifestPath = join(runtimeRoot, 'primary-runtime', 'runtime.json')
++  if (!existsSync(manifestPath)) return false
++  try {
++    const manifest = parsePrimaryRuntime(JSON.parse(readFileSync(manifestPath, 'utf8')))
++    if (manifest.desktopVersion !== version) return false
++    if (manifest.platform !== process.platform || manifest.arch !== process.arch) return false
++    const expected = primaryRuntimePayloadDigest(resolveDesktopBuildTarget(), lock, payloadPnpmVersion())
++    if (manifest.payloadDigest !== expected) return false
++    const nodeBinary = process.platform === 'win32' ? 'node.exe' : 'node'
++    return existsSync(join(runtimeRoot, 'primary-runtime', 'dependencies', 'node', 'bin', nodeBinary))
++  } catch {
++    return false
++  }
++}
++
+ /**
+  * Prepare Desktop resources for its selected packaging target.
+  * @param options - Signed Windows packaging defers execution until its supervised signing stage.
+@@ -15,6 +50,14 @@ import { scrubWindowsSigningEnvironment } from './windows-sign.mjs'
+ export async function preparePrimaryRuntime(options: { deferSmoke?: boolean } = {}): Promise<void> {
+   const paths = resolveDesktopTargetBuildPaths()
+   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
++  if (reusePreparedRuntime(paths.runtime, version)) {
++    try {
++      smokePrimaryRuntime(join(paths.runtime, 'primary-runtime'))
++      return
++    } catch {
++      // Prepared payload failed its smoke check: fall through and rebuild from scratch.
++    }
++  }
+   await preparePayload({ target: resolveDesktopBuildTarget(), output: paths.runtime, cache: paths.downloads, version })
+   if (!options.deferSmoke) smokePrimaryRuntime(join(paths.runtime, 'primary-runtime'))
+ }
+diff --git a/apps/desktop/src/host-process.ts b/apps/desktop/src/host-process.ts
+index 8e26fb8d47..b8eb4fb0fb 100644
+--- a/apps/desktop/src/host-process.ts
++++ b/apps/desktop/src/host-process.ts
+@@ -210,6 +210,8 @@ export class DesktopHostProcess {
+     const entry = join(this.runtimeDir, 'node_modules', '@deepseek-ai', 'dsh-desktop-host', 'lib', 'index.js')
+     const child = spawn(this.node, [
+       '--expose-internals',
++      '--max-old-space-size=16384',
++      '--heapsnapshot-near-heap-limit=1',
+       ...(this.inspectPort === undefined ? [] : [`--inspect=127.0.0.1:${String(this.inspectPort)}`]),
+       entry,
+       this.runtimeDir,
+diff --git a/packages/boot/hmr/src/index.ts b/packages/boot/hmr/src/index.ts
+index 8c5c97070a..e2272dc53f 100644
+--- a/packages/boot/hmr/src/index.ts
++++ b/packages/boot/hmr/src/index.ts
+@@ -13,6 +13,7 @@ import {
+ } from '@deepseek-ai/dsh-app-boot'
+ import type {} from '@deepseek-ai/dsh-cmdline'
+ import { handleError } from './error.ts'
++import { digest } from './fingerprint.ts'
+ import { PackageManifests } from './package-manifest.ts'
+ import { ModuleFiles } from './module-files.ts'
+ import type {} from '@deepseek-ai/cordis-plugin-timer'
+@@ -385,16 +386,29 @@ class Hmr extends Service {
+       const patchFiles = [profile.patchPath, join(profile.home, PROFILE_PATCH_FILENAME)]
+       let lastInputs: string | undefined
+       let lastBundles = JSON.stringify(profile.startedBundles)
++      // Parsed patches, not file bytes: a comment or a reordered key does not change the
++      // composed configuration and must not dispose the runtime the patches produced.
++      const patchInputs = (): string => {
++        try {
++          return `semantic:${digest(readProfilePatches('dsh', profile))}`
++        } catch {
++          // An unparseable patch file is still an input change: fingerprint the bytes so the
++          // reload is attempted and reported, instead of being silently treated as unchanged.
++          // Its own recomposition re-reads the file and fails the same way, which leaves the
++          // running generation in place.
++          return `raw:${digest(JSON.stringify(patchFiles.map((filename) => {
++            try { return readFileSync(filename, 'utf8') }
++            catch (failure) {
++              if ((failure as NodeJS.ErrnoException).code === 'ENOENT') return null
++              throw failure
++            }
++          })))}`
++        }
++      }
+       const refresh = async (manifestOnly: boolean): Promise<void> => {
+         const bundles = JSON.stringify(readProfileManifest('dsh', profile.dir).dsh?.profile?.bundles ?? [])
+         if (manifestOnly && bundles === lastBundles) return
+-        const inputs = JSON.stringify([bundles, ...patchFiles.map((filename) => {
+-          try { return readFileSync(filename, 'utf8') }
+-          catch (error) {
+-            if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
+-            throw error
+-          }
+-        })])
++        const inputs = `${bundles}\u0000${patchInputs()}`
+         if (inputs === lastInputs) return
+         const { warnings, pending, restartReason } = await this.reconcileProfile()
+         if (restartReason !== undefined) this.ctx.logger.warn('restart required: %s', restartReason)
+diff --git a/packages/session-query/session-log-export/src/client/index.ts b/packages/session-query/session-log-export/src/client/index.ts
+index 796541d707..5a266c322b 100644
+--- a/packages/session-query/session-log-export/src/client/index.ts
++++ b/packages/session-query/session-log-export/src/client/index.ts
+@@ -9,7 +9,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-message-feedback/client'
+ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
+ import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
+ import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+-import { IconCopyOutlineRegular, IconDownloadOutlineRegular, IconPaperPlaneOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
++import { IconCopyOutlineRegular, IconDownloadOutlineRegular, IconPaperPlaneOutlineRegular, writeClipboard } from '@deepseek-ai/dsh-client-ui-primitives'
+ import { SessionLogDownloadController } from './controller.ts'
+ import { SessionMarkdownCopyController } from './copy-controller.ts'
+ import { SessionMarkdownCopyToast, type SessionMarkdownCopyToastInjected } from './CopyToast.tsx'
+@@ -68,6 +68,9 @@ export function apply(ctx: ClientContext): void {
+       { id: 'download', label: t('menu.download'), icon: { key: 'session-log-download.download' },
+         disabled: controller.store.getSnapshot().bySession[sessionId]?.status === 'downloading',
+         run: () => controller.download(sessionId) },
++      { id: 'trim', label: '导出对话到桌面（精简·去工具过程）',
++        icon: { key: 'session-log-download.download' },
++        run: () => trimSessionToDesktop(sessionId) },
+     ],
+   }), 'session-log-download: Header exports')
+   ctx.effect(() => ctx.contextMenus.register({
+@@ -102,4 +105,78 @@ export function apply(ctx: ClientContext): void {
+   }, SessionLogDownloadDialog))
+ }
+ 
++/** One pending path copy started inside the menu click's user activation. */
++interface PathClipboardWriter {
++  /** Hand the settled export path to the clipboard; true when the host accepted it. */
++  copy(path: string): Promise<boolean>
++  /** Release a write whose export failed, so the browser does not hold it open. */
++  release(): void
++}
++
++/**
++ * Start a path copy from the click itself. Chromium only grants clipboard
++ * writes inside the user activation window, and the export request outlives
++ * it, so the deferred `ClipboardItem` keeps that activation alive; hosts
++ * without the deferred API fall back to a plain write once the path is known.
++ * @returns the writer for this export attempt.
++ */
++function startPathClipboard(): PathClipboardWriter {
++  const clipboard: unknown = Reflect.get(navigator, 'clipboard')
++  if (typeof globalThis.ClipboardItem !== 'function'
++    || typeof clipboard !== 'object' || clipboard === null
++    || typeof Reflect.get(clipboard, 'write') !== 'function') {
++    return { copy: writeClipboard, release: () => {} }
++  }
++  let settle: ((path: string) => void) | undefined
++  let reject: ((error: unknown) => void) | undefined
++  const text = new Promise<string>((resolve, fail) => {
++    settle = resolve
++    reject = fail
++  })
++  const write = navigator.clipboard.write([
++    new ClipboardItem({ 'text/plain': text.then((path) => new Blob([path], { type: 'text/plain' })) }),
++  ])
++  // A refused or released write must not surface as an unhandled rejection.
++  write.catch(() => {})
++  return {
++    async copy(path) {
++      settle?.(path)
++      try {
++        await write
++        return true
++      } catch {
++        // The deferred write was refused; retry inside the same click context.
++        return writeClipboard(path)
++      }
++    },
++    release() {
++      reject?.(new Error('trim export cancelled'))
++    },
++  }
++}
++
++/**
++ * 把当前会话的精简对话（去掉工具过程块）导出到桌面，并把导出文件路径复制进剪贴板。
++ * @param sessionId - the Session whose transcript is exported.
++ */
++async function trimSessionToDesktop(sessionId: SessionId): Promise<void> {
++  const clipboard = startPathClipboard()
++  try {
++    const response = await fetch(`/api/session.trim?${new URLSearchParams({ sessionId: String(sessionId) }).toString()}`)
++    const data = await response.json().catch(() => ({})) as {
++      ok?: boolean, path?: string, bytes?: number, chars?: number, fullChars?: number, error?: string,
++    }
++    if (!response.ok || data.ok !== true) throw new Error(data.error ?? `HTTP ${String(response.status)}`)
++    const path = String(data.path)
++    const copied = await clipboard.copy(path)
++    const hint = copied
++      ? '文件路径已复制到剪贴板，可直接粘贴到资源管理器地址栏'
++      : '文件路径复制失败，请手动复制上面的路径'
++    window.alert(`已导出精简对话到桌面\n${path}\n${String(data.bytes)} 字节 / ${String(data.chars)} 字（原稿 ${String(data.fullChars)} 字）\n${hint}`)
++  } catch (error: unknown) {
++    clipboard.release()
++    window.alert(`精简导出失败：${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
+ export type { SessionLogDownloadDialogInjected, SessionLogDownloadDialogProps } from './Dialog.tsx'
+diff --git a/packages/session-query/session-log-export/src/index.ts b/packages/session-query/session-log-export/src/index.ts
+index 5fe99dce5f..5a4fb7d32e 100644
+--- a/packages/session-query/session-log-export/src/index.ts
++++ b/packages/session-query/session-log-export/src/index.ts
+@@ -5,6 +5,9 @@ import type { CommandDefinitionId } from '@deepseek-ai/dsh-commands/brand'
+ import Schema from '@deepseek-ai/schemastery'
+ import { brandString } from '@deepseek-ai/dsh-brand'
+ import type {} from '@deepseek-ai/dsh-attachment'
++import { mkdirSync, writeFileSync } from 'node:fs'
++import { homedir } from 'node:os'
++import { join } from 'node:path'
+ import type { CommandResult } from '@deepseek-ai/dsh-commands'
+ import type { SessionId } from '@deepseek-ai/dsh-session/types'
+ import {
+@@ -101,6 +104,17 @@ export function apply(ctx: Context, config: Config = {}): void {
+       return new Response(null, { status: response.status, headers: response.headers })
+     },
+   })
++  connectionOf(ctx).fetch.register({
++    path: SESSION_TRIM_EXPORT_PATH,
++    methods: ['GET', 'HEAD'],
++    requestBody: 'buffered',
++    fetch: async (request) => {
++      const response = await sessionTrimResponse(ctx, request)
++      if (request.method === 'GET') return response
++      await response.body?.cancel()
++      return new Response(null, { status: response.status, headers: response.headers })
++    },
++  })
+   connectionOf(ctx).fetch.register({
+     path: SESSION_MARKDOWN_EXPORT_PATH,
+     methods: ['GET', 'HEAD'],
+@@ -129,6 +143,52 @@ function connectionOf(ctx: Context): SessionLogConnection {
+  * @param request - authenticated Fetch request with a required `sessionId` query.
+  * @returns the Markdown response, or a sanitized status for invalid, missing, or unavailable reads.
+  */
++const SESSION_TRIM_EXPORT_PATH = '/api/session.trim'
++
++/**
++ * 导出「精简对话」到桌面：只留真人发言与每轮最终回复，丢弃全部
++ * `<details>` 工具过程块。
++ * @param ctx - host context carrying Connection and session-query.
++ * @param request - authenticated Fetch request with a required `sessionId` query.
++ */
++async function sessionTrimResponse(ctx: Context, request: Request): Promise<Response> {
++  const json = (body: unknown, status = 200): Response => new Response(JSON.stringify(body), {
++    status,
++    headers: { 'content-type': 'application/json; charset=utf-8' },
++  })
++  const sessionIdValue = new URL(request.url).searchParams.get('sessionId')
++  if (sessionIdValue === null || sessionIdValue.length === 0) {
++    return json({ ok: false, error: 'missing or invalid sessionId query parameter' }, 400)
++  }
++  const sessionQuery = ctx.get('sessionQuery')
++  if (sessionQuery === undefined) {
++    return json({ ok: false, error: 'session trim export is unavailable: missing session-query service' }, 500)
++  }
++  const sessionId = brandString<SessionId>(sessionIdValue)
++  try {
++    request.signal.throwIfAborted()
++    const snapshot = await sessionQuery.readSession(sessionId)
++    request.signal.throwIfAborted()
++    const metadata = await ctx.get('sessionPersistence')?.stat(sessionId, { signal: request.signal })
++    request.signal.throwIfAborted()
++    const full = formatSessionMarkdown(snapshot.events, metadata?.location?.path)
++    const trimmed = full.replace(/<details>[\s\S]*?<\/details>\n?/gu, '')
++    const heading = (trimmed.match(/^# (.*)$/mu) ?? [])[1] ?? sessionIdValue
++    const safe = String(heading).replace(/[\\/:*?"<>|\r\n]/gu, '_').trim().slice(0, 48) || 'session'
++    const dir = join(homedir(), 'Desktop', 'DSH会话导出')
++    mkdirSync(dir, { recursive: true })
++    const now = new Date()
++    const stamp = `${String(now.getFullYear())}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`
++    const file = join(dir, `${safe}-${String(sessionIdValue).slice(-8)}-${stamp}-精简.md`)
++    writeFileSync(file, trimmed, 'utf8')
++    return json({ ok: true, path: file, bytes: Buffer.byteLength(trimmed, 'utf8'), chars: trimmed.length, fullChars: full.length })
++  } catch (error: unknown) {
++    request.signal.throwIfAborted()
++    if (isSessionNotFound(error)) return json({ ok: false, error: 'session not found' }, 404)
++    return json({ ok: false, error: error instanceof Error ? error.message : String(error) }, 500)
++  }
++}
++
+ async function sessionMarkdownResponse(ctx: Context, request: Request): Promise<Response> {
+   const sessionIdValue = new URL(request.url).searchParams.get('sessionId')
+   if (sessionIdValue === null || sessionIdValue.length === 0) {
