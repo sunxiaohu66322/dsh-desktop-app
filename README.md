@@ -23,7 +23,7 @@ patches/
   dsh-desktop-0.2.2-rc.3-local.patch   对着基线 commit 的完整 diff（5 个文件）
   NEW-files/                           2 个新增文件原文（untracked，diff 里没有）
 source/                                改后文件的**完整原文**，可直接覆盖
-build/                                 apps/desktop 的构建配置 + pnpm-lock + 运行时锁定
+build/                                构建配置：root/（仓库根 manifest + pnpm-lock/workspace）、desktop/（apps/desktop manifest + tsdown/tsconfig/electron-builder）、desktop-runtime.json
 upstream.json                          上游身份（commit / 版本 / 改动清单）
 manifests/                             逐文件 sha256
 recovery/restore.ps1                   把 source/ 覆盖回一个干净的 checkout

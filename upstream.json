@@ -5,7 +5,7 @@
  "version": "0.2.2-rc.3",
  "node": "24.21.0",
  "pnpm": "11.28.5",
- "captured_at": "2026-11-30T20:09:42",
+ "captured_at": "2026-11-30T20:28:54",
  "changed_files": [
   "apps/desktop/scripts/prepare-primary-runtime.ts",
   "apps/desktop/src/host-process.ts",

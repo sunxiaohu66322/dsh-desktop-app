@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T20:09:42",
+ "generated_at": "2026-11-30T20:28:54",
  "files": [
   {
    "repo_path": "source/apps/desktop/scripts/prepare-primary-runtime.ts",
@@ -47,52 +47,52 @@
    "bytes": 5319
   },
   {
-   "repo_path": "build/package.json",
+   "repo_path": "build/desktop/package.json",
    "sha256": "c4452f725e19d45757a7e553eed11a0171e3faba321a7b92828fb998d8dd5cad",
    "bytes": 4443
   },
   {
-   "repo_path": "build/tsdown.config.ts",
+   "repo_path": "build/desktop/tsdown.config.ts",
    "sha256": "4ed5b6a0ea2d14eaa3e40db564d8e42eba703e4527a5b5dfdda3905969361c32",
    "bytes": 4749
   },
   {
-   "repo_path": "build/tsconfig.json",
+   "repo_path": "build/desktop/tsconfig.json",
    "sha256": "ad1b25d36ea100440140e543e2a2af188178934da74eadce1b27ef14e91b335e",
    "bytes": 142
   },
   {
-   "repo_path": "build/tsconfig.host.json",
+   "repo_path": "build/desktop/tsconfig.host.json",
    "sha256": "a1c3d7b93351e8dff161b5c39d0478919df1a603d1306f2ac97c76975a1ec864",
    "bytes": 1140
   },
   {
-   "repo_path": "build/tsconfig.client.json",
+   "repo_path": "build/desktop/tsconfig.client.json",
    "sha256": "5b637e407c226f3d1cdeea62f0b43dda49d1ff95817a184c4a267636c518463a",
    "bytes": 528
   },
   {
-   "repo_path": "build/electron-builder.config.mjs",
+   "repo_path": "build/desktop/electron-builder.config.mjs",
    "sha256": "8e46b330a71d49b44409dcf4f2eeed3f16da2ee2d82e8299aa6dcd193ee990ed",
    "bytes": 259
   },
   {
-   "repo_path": "build/electron-builder.config.d.mts",
+   "repo_path": "build/desktop/electron-builder.config.d.mts",
    "sha256": "6fc1ac7fa08a38ae3a302f4676649db67269b7e027bfc14eee76a9cbc7335369",
    "bytes": 3491
   },
   {
-   "repo_path": "build/package.json",
+   "repo_path": "build/root/package.json",
    "sha256": "23d0b7ff113a11437900ab0a3c55fcd86f6d62027f4ff3e1aeb5ae08bee8db9c",
    "bytes": 20067
   },
   {
-   "repo_path": "build/pnpm-workspace.yaml",
+   "repo_path": "build/root/pnpm-workspace.yaml",
    "sha256": "0a7979fbaed244ccb2f35a97cffcae84c54925ac9699cdc4d667c2ac044869a9",
    "bytes": 6514
   },
   {
-   "repo_path": "build/pnpm-lock.yaml",
+   "repo_path": "build/root/pnpm-lock.yaml",
    "sha256": "c24a38565023f08480f3832a554a676ad7479d36c0868063c85ad66ba6d3e68a",
    "bytes": 1219700
   },
