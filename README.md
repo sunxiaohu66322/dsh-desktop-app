@@ -64,6 +64,9 @@ recovery/restore.ps1                   把 source/ 覆盖回一个干净的 chec
 ## 怎么重建（新电脑 / 重装后）
 
 ```powershell
+# 0) 先关掉换行符自动转换，否则打出来的文件是 CRLF，和本机原文件（LF）字节不同
+git config core.autocrlf false
+
 # 1) 拉上游，切到基线
 git clone https://github.com/deepseek-ai/deepseek-harness.git J:\dsh-022rc3
 cd J:\dsh-022rc3
